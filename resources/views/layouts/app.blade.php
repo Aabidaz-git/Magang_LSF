@@ -43,22 +43,28 @@
 
         <!-- Rating Badges & User Status -->
         <div class="flex items-center gap-4">
-            <!-- Official Rating Pills -->
-            <div class="hidden sm:flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200">
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#1899A3] text-white shadow-xs">SU</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#DC7634] text-white shadow-xs">13+</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#C8282E] text-white shadow-xs">17+</span>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#4B2979] text-white shadow-xs">21+</span>
+            <!-- Official Rating Badges (logo resmi LSF) -->
+            <div class="hidden sm:flex items-center gap-1.5 bg-slate-100/80 p-1.5 rounded-full border border-slate-200">
+                {{-- SU: Lingkaran Hijau --}}
+                <div class="w-6 h-6 rounded-full flex items-center justify-center font-black text-white text-[8px]" style="background:#6BBF4E;" title="Semua Umur">SU</div>
+                {{-- 13+: Segitiga Kuning --}}
+                <div class="w-6 h-6 flex items-center justify-center font-black text-white text-[8px] relative overflow-hidden" style="clip-path:polygon(50% 0%,0% 100%,100% 100%);background:#E8C930;" title="13 Tahun ke Atas">
+                    <span class="absolute" style="bottom:18%;font-size:7px;">13+</span>
+                </div>
+                {{-- 17+: Kotak Merah --}}
+                <div class="w-6 h-6 rounded-sm flex items-center justify-center font-black text-white text-[8px]" style="background:#C0392B;" title="17 Tahun ke Atas">17+</div>
+                {{-- 21+: Belah Ketupat Hitam --}}
+                <div class="w-6 h-6 flex items-center justify-center font-black text-white text-[8px]" style="clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);background:#1a1a1a;" title="21 Tahun ke Atas">21+</div>
             </div>
 
             <!-- Profile Info & Logout -->
             <div class="flex items-center gap-3 pl-3 border-l border-slate-200">
                 <div class="w-9 h-9 rounded-full bg-[#003F85] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                    RK
+                    {{ auth()->user()->initials ?? 'U' }}
                 </div>
                 <div class="hidden md:block text-left">
-                    <span class="text-xs font-bold text-[#2C2C33] block">Dra. Ratna Kusuma</span>
-                    <span class="text-[11px] text-slate-500 block">Subkomisi Penilai</span>
+                    <span class="text-xs font-bold text-[#2C2C33] block">{{ auth()->user()->name ?? 'Pengguna' }}</span>
+                    <span class="text-[11px] text-slate-500 block">{{ auth()->user()->role_label ?? '' }}</span>
                 </div>
                 <button type="button" onclick="triggerLogout()" title="Keluar / Logout" class="text-slate-400 hover:text-[#C8282E] p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
@@ -81,6 +87,25 @@
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
+
+            <!-- Role Context Banner -->
+            @auth
+            <div class="px-4 pt-4 pb-2">
+                <div class="p-2.5 rounded-xl bg-[#002754]/70 border border-white/10 flex items-center justify-between">
+                    <div>
+                        <span class="text-[9px] uppercase tracking-wider text-[#26B1EB] font-bold block">Akses Aktif</span>
+                        <span class="text-xs font-bold text-white">{{ auth()->user()->role_label }}</span>
+                    </div>
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('admin.dashboard') }}" class="px-2 py-1 rounded bg-[#C8282E] text-[10px] font-bold text-white hover:bg-red-700">Admin</a>
+                    @elseif(auth()->user()->isTenagaSensor())
+                        <a href="{{ route('ts.dashboard') }}" class="px-2 py-1 rounded bg-[#26B1EB] text-[10px] font-bold text-[#002754] hover:bg-sky-300">TS Panel</a>
+                    @elseif(auth()->user()->isPengunjung())
+                        <a href="{{ route('pengunjung.dashboard') }}" class="px-2 py-1 rounded bg-[#1899A3] text-[10px] font-bold text-white hover:bg-teal-700">Portal</a>
+                    @endif
+                </div>
+            </div>
+            @endauth
 
             <!-- Nav Links -->
             <nav class="p-4 space-y-1.5 flex-1">
@@ -176,9 +201,9 @@
                 </p>
             </div>
 
-            <!-- Progress Bar Animasi -->
+            <!-- Progress Bar Animasi 0% ke 100% -->
             <div class="w-64 mx-auto bg-white/20 h-2 rounded-full overflow-hidden">
-                <div class="bg-gradient-to-r from-[#DC7634] via-[#26B1EB] to-white h-full rounded-full animate-pulse" style="width: 100%"></div>
+                <div id="logoutProgressBar" class="bg-gradient-to-r from-[#DC7634] via-[#26B1EB] to-white h-full rounded-full transition-none" style="width:0%"></div>
             </div>
 
             <p class="text-[11px] text-slate-300">
@@ -219,8 +244,16 @@
         // Logika Loading Screen Logout dengan Mama Cula Pointing
         function triggerLogout() {
             const logoutOverlay = document.getElementById('logoutOverlay');
+            const progressBar   = document.getElementById('logoutProgressBar');
             if (logoutOverlay) {
                 logoutOverlay.classList.remove('hidden');
+                // Animasi progress bar 0% → 100% selama 1.8 detik
+                let pct = 0;
+                const interval = setInterval(() => {
+                    pct += 2;
+                    if (progressBar) progressBar.style.width = pct + '%';
+                    if (pct >= 100) clearInterval(interval);
+                }, 36);
             }
             setTimeout(() => {
                 const form = document.getElementById('logoutForm');
@@ -229,7 +262,7 @@
                 } else {
                     window.location.href = "{{ route('login') }}";
                 }
-            }, 1000);
+            }, 1900);
         }
     </script>
 </body>

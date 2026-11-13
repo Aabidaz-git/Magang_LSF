@@ -16,20 +16,44 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Akun Verifikator Resmi LSF
-        $user = User::updateOrCreate(
-            ['email' => 'verifikator@lsf.go.id'],
-            [
-                'name' => 'Dra. Ratna Kusuma, M.Si.',
-                'password' => Hash::make('password123'),
-            ]
-        );
-
+        // 1. Akun Admin
         User::updateOrCreate(
             ['email' => 'admin@lsf.go.id'],
             [
-                'name' => 'Dimas Prasetyo, S.Kom. (IT Admin)',
-                'password' => Hash::make('admin123'),
+                'name'            => 'Dimas Prasetyo, S.Kom.',
+                'password'        => Hash::make('admin123'),
+                'role'            => 'admin',
+                'nip'             => '198905152015011001',
+                'organization'    => 'Lembaga Sensor Film RI',
+                'avatar_initials' => 'DP',
+                'is_active'       => true,
+            ]
+        );
+
+        // 2. Akun Tenaga Sensor
+        $user = User::updateOrCreate(
+            ['email' => 'verifikator@lsf.go.id'],
+            [
+                'name'            => 'Dra. Ratna Kusuma, M.Si.',
+                'password'        => Hash::make('password123'),
+                'role'            => 'tenaga_sensor',
+                'nip'             => '197603212003122003',
+                'organization'    => 'Subkomisi Penilaian LSF RI',
+                'avatar_initials' => 'RK',
+                'is_active'       => true,
+            ]
+        );
+
+        // 3. Akun Pengunjung / Produser Film
+        $pengunjung = User::updateOrCreate(
+            ['email' => 'pengunjung@example.com'],
+            [
+                'name'            => 'Budi Santoso',
+                'password'        => Hash::make('pengunjung123'),
+                'role'            => 'pengunjung',
+                'organization'    => 'PT. Produksi Film Nusantara',
+                'avatar_initials' => 'BS',
+                'is_active'       => true,
             ]
         );
 
@@ -37,25 +61,29 @@ class DatabaseSeeder extends Seeder
         $mainVideo = Video::updateOrCreate(
             ['ticket_id' => 'LSF-2026-X8910'],
             [
-                'title' => 'Generasi Emas: Kisah Sahabat',
-                'filename' => 'film_preview_sample_01.mp4',
-                'file_size_bytes' => 104857600,
-                'file_size_formatted' => '100 MB',
-                'format' => 'MP4',
-                'duration' => '00:45:12',
-                'resolution' => '1920x1080 FHD',
-                'sha256_hash' => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
-                'storage_path' => 'videos/sample_01.mp4',
-                'recommended_rating' => '13+',
-                'final_rating' => '13+',
-                'confidence_rate' => 94.4,
-                'status' => 'completed',
-                'medium' => 'Layar Lebar',
-                'genre' => 'Drama',
-                'elements' => ['Dialog Remaja', 'Edukasi Karakter', 'Pemberdayaan'],
-                'reviewer_name' => 'Dra. Ratna Kusuma, M.Si.',
-                'reviewer_notes' => 'Konten visual dialog remaja berimbang. Aman dan sesuai untuk penonton 13 tahun ke atas.',
-                'verified_at' => now()->subHours(2),
+                'user_id'                   => $pengunjung->id,
+                'title'                     => 'Generasi Emas: Kisah Sahabat',
+                'filename'                  => 'film_preview_sample_01.mp4',
+                'file_size_bytes'           => 104857600,
+                'file_size_formatted'       => '100 MB',
+                'format'                    => 'MP4',
+                'duration'                  => '00:45:12',
+                'resolution'                => '1920x1080 FHD',
+                'sha256_hash'               => 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+                'storage_path'              => 'videos/sample_01.mp4',
+                'recommended_rating'        => '13+',
+                'final_rating'              => '13+',
+                'confidence_rate'           => 94.4,
+                'status'                    => 'completed',
+                'submission_status'         => 'completed',
+                'submitted_by_name'         => 'Budi Santoso',
+                'submitted_by_organization' => 'PT. Produksi Film Nusantara',
+                'medium'                    => 'Layar Lebar',
+                'genre'                     => 'Drama',
+                'elements'                  => ['Dialog Remaja', 'Edukasi Karakter', 'Pemberdayaan'],
+                'reviewer_name'             => 'Dra. Ratna Kusuma, M.Si.',
+                'reviewer_notes'            => 'Konten visual dialog remaja berimbang. Aman dan sesuai untuk penonton 13 tahun ke atas.',
+                'verified_at'               => now()->subHours(2),
             ]
         );
 
@@ -215,7 +243,20 @@ class DatabaseSeeder extends Seeder
             ]
         ];
 
-        foreach ($sampleVideos as $vidData) {
+        foreach ($sampleVideos as $index => $vidData) {
+            $vidData['user_id'] = $pengunjung->id;
+            $vidData['submitted_by_name'] = 'Budi Santoso';
+            $vidData['submitted_by_organization'] = 'PT. Produksi Film Nusantara';
+            
+            // Map submission_status
+            if ($vidData['final_rating']) {
+                $vidData['submission_status'] = 'completed';
+            } elseif ($vidData['status'] === 'flagged') {
+                $vidData['submission_status'] = 'under_review';
+            } else {
+                $vidData['submission_status'] = 'submitted';
+            }
+
             $vid = Video::updateOrCreate(['ticket_id' => $vidData['ticket_id']], $vidData);
 
             AuditLog::create([

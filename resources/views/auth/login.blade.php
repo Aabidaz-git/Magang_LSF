@@ -73,12 +73,18 @@
                     </div>
                 </div>
 
-                <!-- 4 Rating Pills Resmi LSF -->
-                <div class="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#1899A3] text-white shadow-xs">SU</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#DC7634] text-white shadow-xs">13+</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#C8282E] text-white shadow-xs">17+</span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#4B2979] text-white shadow-xs">21+</span>
+                <!-- 4 Rating Badges Resmi LSF (logo sesuai standar) -->
+                <div class="inline-flex items-center gap-2 p-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+                    {{-- SU: Lingkaran Hijau --}}
+                    <div class="w-7 h-7 rounded-full flex items-center justify-center font-black text-white text-[9px]" style="background:#6BBF4E;" title="Semua Umur">SU</div>
+                    {{-- 13+: Segitiga Kuning --}}
+                    <div class="w-7 h-7 flex items-center justify-center font-black text-white text-[9px] relative overflow-hidden" style="clip-path:polygon(50% 0%,0% 100%,100% 100%);background:#E8C930;" title="13 Tahun ke Atas">
+                        <span class="absolute" style="bottom:18%;font-size:8px;">13+</span>
+                    </div>
+                    {{-- 17+: Kotak Merah --}}
+                    <div class="w-7 h-7 rounded-sm flex items-center justify-center font-black text-white text-[9px]" style="background:#C0392B;" title="17 Tahun ke Atas">17+</div>
+                    {{-- 21+: Belah Ketupat Hitam --}}
+                    <div class="w-7 h-7 flex items-center justify-center font-black text-white text-[9px]" style="clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);background:#1a1a1a;" title="21 Tahun ke Atas">21+</div>
                 </div>
             </div>
 
@@ -125,10 +131,11 @@
             <!-- Header Kanan: Status & Dots Akses -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-1.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#1899A3]"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#DC7634]"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#C8282E]"></span>
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#4B2979]"></span>
+                    {{-- Dots mewakili 4 rating (SU=hijau, 13+=kuning, 17+=merah, 21+=hitam) --}}
+                    <span class="w-2.5 h-2.5 rounded-full" style="background:#6BBF4E;"></span>
+                    <span class="w-2.5 h-2.5" style="clip-path:polygon(50% 0%,0% 100%,100% 100%);background:#E8C930;"></span>
+                    <span class="w-2.5 h-2.5 rounded-sm" style="background:#C0392B;"></span>
+                    <span class="w-2.5 h-2.5" style="clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);background:#1a1a1a;"></span>
                 </div>
                 <!-- Node Gateway: Online removed as requested -->
             </div>
@@ -211,18 +218,37 @@
                 </button>
             </form>
 
-            <!-- Box Akses Cepat Uji Coba -->
-            <div class="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 max-w-md mx-auto w-full">
-                <div class="text-left text-[11px] text-slate-500">
-                    <span>Akun Pengujian: </span>
-                    <b class="text-[#003F85]">verifikator@lsf.go.id</b>
+            <!-- Box Akses Cepat Uji Coba untuk 3 Role -->
+            <div class="mt-4 pt-3 border-t border-slate-100 max-w-md mx-auto w-full space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-slate-500">
+                    <span class="font-bold text-slate-700">Akses Cepat Pengujian:</span>
+                    <span class="text-slate-400">Pilih role untuk coba langsung</span>
                 </div>
-                <button type="button" 
-                        onclick="triggerQuickLogin()"
-                        class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-[#003F85] text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 cursor-pointer">
-                    <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
-                    <span>Akses Cepat</span>
-                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    {{-- Role 1: Pengunjung --}}
+                    <button type="button" 
+                            onclick="triggerRoleLogin('pengunjung@example.com', 'pengunjung123')"
+                            class="px-2.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[#2C2C33] rounded-xl transition-all text-center cursor-pointer group">
+                        <span class="text-[10px] font-bold text-[#003F85] block group-hover:text-[#26B1EB]">Pengunjung</span>
+                        <span class="text-[9px] text-slate-400 block mt-0.5">Produser Film</span>
+                    </button>
+
+                    {{-- Role 2: Tenaga Sensor --}}
+                    <button type="button" 
+                            onclick="triggerRoleLogin('verifikator@lsf.go.id', 'password123')"
+                            class="px-2.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[#2C2C33] rounded-xl transition-all text-center cursor-pointer group">
+                        <span class="text-[10px] font-bold text-[#003F85] block group-hover:text-[#26B1EB]">Tenaga Sensor</span>
+                        <span class="text-[9px] text-slate-400 block mt-0.5">Penilai LSF</span>
+                    </button>
+
+                    {{-- Role 3: Admin --}}
+                    <button type="button" 
+                            onclick="triggerRoleLogin('admin@lsf.go.id', 'admin123')"
+                            class="px-2.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-[#2C2C33] rounded-xl transition-all text-center cursor-pointer group">
+                        <span class="text-[10px] font-bold text-[#C8282E] block group-hover:text-[#9b1b20]">Admin IT</span>
+                        <span class="text-[9px] text-slate-400 block mt-0.5">Kendali Penuh</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -251,9 +277,9 @@
                 </p>
             </div>
 
-            <!-- Progress Bar Animasi -->
+                    <!-- Progress Bar Animasi 0% ke 100% -->
             <div class="w-64 mx-auto bg-white/20 h-2 rounded-full overflow-hidden">
-                <div class="bg-gradient-to-r from-[#26B1EB] via-white to-[#1899A3] h-full rounded-full animate-pulse" style="width: 100%"></div>
+                <div id="loginProgressBar" class="bg-gradient-to-r from-[#26B1EB] via-white to-[#1899A3] h-full rounded-full" style="width:0%"></div>
             </div>
 
             <p class="text-[11px] text-slate-300">
@@ -283,15 +309,28 @@
         const loginForm = document.getElementById('loginForm');
         const loadingOverlay = document.getElementById('loadingOverlay');
 
+        function startLoginProgress() {
+            const bar = document.getElementById('loginProgressBar');
+            if (!bar) return;
+            let pct = 0;
+            const interval = setInterval(() => {
+                pct += 2;
+                bar.style.width = pct + '%';
+                if (pct >= 95) clearInterval(interval);
+            }, 40);
+        }
+
         loginForm.addEventListener('submit', function(e) {
             loadingOverlay.classList.remove('hidden');
+            startLoginProgress();
         });
 
-        // Trigger akses cepat demo
-        function triggerQuickLogin() {
-            document.getElementById('emailInput').value = 'verifikator@lsf.go.id';
-            document.getElementById('passwordInput').value = 'password123';
+        // Trigger akses cepat per role
+        function triggerRoleLogin(email, password) {
+            document.getElementById('emailInput').value = email;
+            document.getElementById('passwordInput').value = password;
             loadingOverlay.classList.remove('hidden');
+            startLoginProgress();
             setTimeout(() => {
                 loginForm.submit();
             }, 600);
