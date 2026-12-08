@@ -1,17 +1,21 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\LandingController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\PengunjungController;
-use App\Http\Controllers\TenagaSensorController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AiComparisonController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClassificationController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\LandingController;
+use App\Http\Controllers\PengunjungController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\StlsController;
+use App\Http\Controllers\TenagaSensorController;
+use Illuminate\Support\Facades\Route;
 
-// ─── Landing Page (Publik) ───────────────────────────────────────────────────
+// ─── Landing Page & Verifikasi QR e-STLS (Publik) ────────────────────────────
 Route::get('/', [LandingController::class, 'index'])->name('landing');
+Route::get('/verifikasi-stls/{ticketId}', [StlsController::class, 'verifyPublic'])->name('stls.verify');
 
 // ─── Autentikasi ─────────────────────────────────────────────────────────────
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -33,14 +37,18 @@ Route::prefix('tenaga-sensor')->name('ts.')->middleware(['auth', 'role:tenaga_se
     Route::get('/', [TenagaSensorController::class, 'dashboard'])->name('dashboard');
     Route::get('/antrian', [TenagaSensorController::class, 'antrian'])->name('antrian');
     Route::get('/telaah/{id}', [TenagaSensorController::class, 'telaah'])->name('telaah');
+    Route::post('/telaah/{id}/analyze', [TenagaSensorController::class, 'reanalyze'])->name('telaah.analyze');
     Route::post('/verifikasi/{id}', [TenagaSensorController::class, 'verifikasi'])->name('verifikasi');
 
-    // Akses ke fitur klasifikasi existing untuk Tenaga Sensor
+    // Akses ke fitur klasifikasi & analisis untuk Tenaga Sensor
     Route::get('/klasifikasi', [ClassificationController::class, 'index'])->name('klasifikasi');
     Route::get('/klasifikasi/{id}', [ClassificationController::class, 'show'])->name('klasifikasi.show');
     Route::post('/klasifikasi/{id}/verify', [ClassificationController::class, 'verify'])->name('klasifikasi.verify');
+    Route::post('/klasifikasi/{id}/analyze', [ClassificationController::class, 'reanalyze'])->name('klasifikasi.analyze');
     Route::get('/riwayat', [HistoryController::class, 'index'])->name('riwayat');
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+    Route::get('/perbandingan-ai', [AiComparisonController::class, 'index'])->name('perbandingan-ai');
+    Route::get('/stls/{id}', [StlsController::class, 'show'])->name('stls');
 });
 
 // ─── Dashboard Admin (Role: admin) ───────────────────────────────────────────
@@ -70,35 +78,45 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'role:admin'])->grou
     // Ekspor Data
     Route::get('/ekspor-csv', [AdminController::class, 'exportCsv'])->name('export-csv');
 
-    // Akses ke seluruh modul existing untuk Admin
-    Route::get('/home', [\App\Http\Controllers\DashboardController::class, 'index'])->name('home');
+    // Akses ke seluruh modul inti untuk Admin
+    Route::get('/home', [DashboardController::class, 'index'])->name('home');
     Route::get('/klasifikasi', [ClassificationController::class, 'index'])->name('klasifikasi');
     Route::get('/klasifikasi/{id}', [ClassificationController::class, 'show'])->name('klasifikasi.show');
     Route::post('/klasifikasi/{id}/verify', [ClassificationController::class, 'verify'])->name('klasifikasi.verify');
+    Route::post('/klasifikasi/{id}/analyze', [ClassificationController::class, 'reanalyze'])->name('klasifikasi.analyze');
     Route::get('/riwayat', [HistoryController::class, 'index'])->name('riwayat');
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan');
+    Route::get('/perbandingan-ai', [AiComparisonController::class, 'index'])->name('perbandingan-ai');
+    Route::get('/stls/{id}', [StlsController::class, 'show'])->name('stls');
 });
 
-// ─── Legacy route ─────────────────────────────────────────────────────────────
-// (Rute lama dipertahankan agar tidak break fitur existing, namun dilindungi auth)
-Route::middleware(['auth'])->group(function () {
-    Route::get('/home', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard.home');
+// ─── Rute Inti CMS (Dilindungi auth + role admin / tenaga_sensor) ───────────
+Route::middleware(['auth', 'role:admin,tenaga_sensor'])->group(function () {
+    Route::get('/home', [DashboardController::class, 'index'])->name('dashboard.home');
     Route::get('/klasifikasi', [ClassificationController::class, 'index'])->name('klasifikasi.index');
     Route::get('/klasifikasi/{id}', [ClassificationController::class, 'show'])->name('klasifikasi.show');
     Route::post('/klasifikasi/{id}/verify', [ClassificationController::class, 'verify'])->name('klasifikasi.verify');
+    Route::post('/klasifikasi/{id}/analyze', [ClassificationController::class, 'reanalyze'])->name('klasifikasi.analyze');
     Route::get('/riwayat', [HistoryController::class, 'index'])->name('riwayat.index');
     Route::get('/riwayat/{id}/json', [HistoryController::class, 'downloadSingleJson'])->name('riwayat.single-json');
     Route::get('/riwayat/export/master-json', [HistoryController::class, 'downloadMasterJson'])->name('riwayat.master-json');
     Route::get('/riwayat/export/batch-csv', [HistoryController::class, 'downloadBatchCsv'])->name('riwayat.batch-csv');
     Route::get('/laporan', [ReportController::class, 'index'])->name('laporan.index');
+    Route::get('/laporan/sync-esias', [ReportController::class, 'syncEsias'])->name('laporan.sync-esias');
     Route::get('/ringkasan-laporan', [ReportController::class, 'detail'])->name('laporan.detail');
+    Route::get('/perbandingan-ai', [AiComparisonController::class, 'index'])->name('ai.comparison');
+    Route::post('/perbandingan-ai/benchmark', [AiComparisonController::class, 'benchmark'])->name('ai.benchmark');
+    Route::get('/stls/{id}', [StlsController::class, 'show'])->name('stls.show');
 });
 
-// ─── API Endpoints ────────────────────────────────────────────────────────────
-Route::prefix('api')->group(function () {
+// ─── API Endpoints (Dilindungi Autentikasi) ──────────────────────────────────
+Route::prefix('api')->middleware(['auth'])->group(function () {
     Route::post('/upload/chunk', [ClassificationController::class, 'chunkUpload'])->name('api.upload.chunk');
     Route::post('/upload/complete', [ClassificationController::class, 'completeUpload'])->name('api.upload.complete');
     Route::get('/job-status', [ClassificationController::class, 'jobStatus'])->name('api.job.status');
-    Route::get('/reports/master-json', [HistoryController::class, 'downloadMasterJson'])->name('api.reports.master');
-    Route::get('/reports/batch-csv', [HistoryController::class, 'downloadBatchCsv'])->name('api.reports.csv');
+
+    Route::middleware(['role:admin,tenaga_sensor'])->group(function () {
+        Route::get('/reports/master-json', [HistoryController::class, 'downloadMasterJson'])->name('api.reports.master');
+        Route::get('/reports/batch-csv', [HistoryController::class, 'downloadBatchCsv'])->name('api.reports.csv');
+    });
 });

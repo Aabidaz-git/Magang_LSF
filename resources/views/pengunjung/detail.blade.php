@@ -21,9 +21,14 @@
                 <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-blue-50 text-[#003F85]">
                     {{ $video->ticket_id }}
                 </span>
+                @if($video->stls_number)
+                <span class="ml-1 px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-teal-50 text-[#1899A3]">
+                    e-STLS: {{ $video->stls_number }}
+                </span>
+                @endif
                 <h1 class="text-2xl font-black text-[#2C2C33] tracking-tight mt-2">{{ $video->title }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    {{ $video->medium }} &middot; Genre: {{ $video->genre }} &middot; Format: {{ $video->format }} &middot; Durasi: {{ $video->duration }}
+                    {{ $video->medium }} &middot; Genre: {{ $video->genre }} &middot; Format: {{ $video->format }} &middot; Durasi: {{ $video->duration }} ({{ $video->formatted_duration_long }}) &middot; AI: {{ strtoupper($video->ai_model ?? 'qwen-vl') }}
                 </p>
             </div>
 

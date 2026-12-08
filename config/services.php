@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+    ],
+
+    'esias' => [
+        'api_url' => env('ESIAS_API_URL'),
+        'api_token' => env('ESIAS_API_TOKEN'),
+    ],
+
 ];

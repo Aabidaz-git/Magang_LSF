@@ -10,21 +10,39 @@ class SceneReport extends Model
 {
     use HasFactory;
 
+    /**
+     * @var list<string>
+     */
     protected $fillable = [
         'video_id',
         'timecode',
+        'start_seconds',
+        'end_seconds',
+        'end_timecode',
         'scene_summary',
         'tag',
+        'censor_category',
         'risk_level',
+        'ai_model',
+        'confidence',
         'evidence_frames',
         'reviewer_notes',
         'is_flagged',
     ];
 
-    protected $casts = [
-        'evidence_frames' => 'array',
-        'is_flagged' => 'boolean',
-    ];
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'evidence_frames' => 'array',
+            'is_flagged' => 'boolean',
+            'start_seconds' => 'integer',
+            'end_seconds' => 'integer',
+            'confidence' => 'float',
+        ];
+    }
 
     public function video(): BelongsTo
     {

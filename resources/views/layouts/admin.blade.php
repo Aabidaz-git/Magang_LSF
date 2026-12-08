@@ -94,11 +94,12 @@
                     ['admin.klasifikasi', 'cpu', 'Klasifikasi AI'],
                     ['admin.riwayat', 'history', 'Riwayat Analisis'],
                     ['admin.laporan', 'pie-chart', 'Laporan & Tren'],
+                    ['admin.perbandingan-ai', 'git-compare', 'Perbandingan Model AI Penyensoran'],
                 ] as [$route, $icon, $label])
                 <a href="{{ route($route) }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs($route) ? 'bg-[#003F85] text-white font-semibold' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}">
-                    <i data-lucide="{{ $icon }}" class="w-4 h-4 {{ request()->routeIs($route) ? 'text-[#26B1EB]' : 'text-slate-400' }}"></i>
-                    <span>{{ $label }}</span>
+                    <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0 {{ request()->routeIs($route) ? 'text-[#26B1EB]' : 'text-slate-400' }}"></i>
+                    <span class="leading-tight">{{ $label }}</span>
                 </a>
                 @endforeach
 

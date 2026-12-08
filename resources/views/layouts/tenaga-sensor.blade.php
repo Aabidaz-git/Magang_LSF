@@ -79,11 +79,12 @@
                     ['ts.klasifikasi', 'cpu', 'Klasifikasi AI'],
                     ['ts.riwayat', 'history', 'Riwayat Analisis'],
                     ['ts.laporan', 'bar-chart-3', 'Laporan & Tren'],
+                    ['ts.perbandingan-ai', 'git-compare', 'Perbandingan Model AI Penyensoran'],
                 ] as [$route, $icon, $label])
                 <a href="{{ route($route) }}"
                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all {{ request()->routeIs($route . '*') ? 'bg-[#002754] text-white font-semibold' : 'text-slate-200 hover:bg-[#00336D] hover:text-white' }}">
-                    <i data-lucide="{{ $icon }}" class="w-4 h-4 {{ request()->routeIs($route . '*') ? 'text-[#26B1EB]' : 'text-slate-300' }}"></i>
-                    <span>{{ $label }}</span>
+                    <i data-lucide="{{ $icon }}" class="w-4 h-4 shrink-0 {{ request()->routeIs($route . '*') ? 'text-[#26B1EB]' : 'text-slate-300' }}"></i>
+                    <span class="leading-tight">{{ $label }}</span>
                 </a>
                 @endforeach
 
@@ -98,9 +99,9 @@
             <div class="p-4 border-t border-white/10 bg-[#002754]/50">
                 <div class="flex items-center gap-2 mb-1">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs text-slate-300 font-medium">Inference Node: Aktif</span>
+                    <span class="text-xs text-slate-300 font-medium">4 Model AI Vision Aktif</span>
                 </div>
-                <p class="text-[10px] text-slate-400">Model: Qwen-VL Vision</p>
+                <p class="text-[10px] text-slate-400">Qwen-VL · Gemini 2.5 Pro · InternVL-2.5</p>
             </div>
         </aside>
 

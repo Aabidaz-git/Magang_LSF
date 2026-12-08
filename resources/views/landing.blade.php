@@ -214,7 +214,7 @@
         <div class="max-w-7xl mx-auto px-6">
             <div class="text-center mb-8 fade-up">
                 <h2 class="text-xl font-bold text-[#2C2C33]">Statistik Sensor Film Nasional</h2>
-                <p class="text-sm text-slate-500 mt-1">Data agregat klasifikasi usia materi sensor film periode 2020 — 2025</p>
+                <p class="text-sm text-slate-500 mt-1">Data klasifikasi usia materi sensor film real-time pada portal LSF RI</p>
             </div>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
                 {{-- Total Film --}}

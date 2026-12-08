@@ -15,7 +15,7 @@
                 Riwayat Analisis Terkini &amp; Log Klasifikasi Video
             </h1>
             <p class="text-xs text-slate-500 max-w-2xl mt-0.5">
-                Arsip lengkap hasil telaah sensor mandiri berbasis multimodal AI (Qwen-VL) sesuai UU No. 33/2009 tentang Perfilman &amp; Kriteria Sensor LSF Republik Indonesia.
+                Arsip lengkap hasil telaah sensor berbasis multi-model AI (Qwen-VL, Gemini 2.5 Pro, InternVL-2.5, &amp; LSF Ensemble) sesuai UU No. 33/2009 tentang Perfilman.
             </p>
         </div>
 
@@ -35,7 +35,7 @@
         </div>
     </div>
 
-    <!-- 4 Kartu Metrik Status Antrean & GPU Nodes (Sesuai Wireframe Riwayat) -->
+    <!-- 4 Kartu Metrik Real-Time dari Database -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Metric 1: Total Video -->
         <div class="bg-white p-5 rounded-2xl border border-[#C1CDD4]/60 shadow-xs flex flex-col justify-between">
@@ -45,10 +45,10 @@
             </div>
             <div class="flex items-baseline justify-between">
                 <span class="text-3xl font-extrabold text-[#2C2C33]">{{ $metrics['total_videos'] }}</span>
-                <span class="text-[11px] font-semibold text-[#003F85] bg-blue-50 px-2 py-0.5 rounded-full">+18% bulan ini</span>
+                <span class="text-[11px] font-semibold text-[#003F85] bg-blue-50 px-2 py-0.5 rounded-full">Real-Time DB</span>
             </div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
-                <div class="bg-[#003F85] h-full rounded-full" style="width: 85%"></div>
+                <div class="bg-[#003F85] h-full rounded-full" style="width: {{ $metrics['total_videos'] > 0 ? 100 : 0 }}%"></div>
             </div>
         </div>
 
@@ -60,10 +60,10 @@
             </div>
             <div class="flex items-baseline justify-between">
                 <span class="text-3xl font-extrabold text-[#2C2C33]">{{ $metrics['completed'] }}</span>
-                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">94.4% Rate Valid</span>
+                <span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">{{ $metrics['valid_rate'] }}% Avg AI</span>
             </div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
-                <div class="bg-emerald-600 h-full rounded-full" style="width: 94%"></div>
+                <div class="bg-emerald-600 h-full rounded-full" style="width: {{ $metrics['completed_pct'] }}%"></div>
             </div>
         </div>
 
@@ -75,10 +75,10 @@
             </div>
             <div class="flex items-baseline justify-between">
                 <span class="text-3xl font-extrabold text-[#009CDD]">{{ $metrics['processing'] }}</span>
-                <span class="text-[11px] font-semibold text-[#003F85] bg-sky-50 px-2 py-0.5 rounded-full">{{ $metrics['gpu_nodes'] }} GPU Nodes</span>
+                <span class="text-[11px] font-semibold text-[#003F85] bg-sky-50 px-2 py-0.5 rounded-full">{{ $metrics['ai_models_active'] }} Model AI</span>
             </div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
-                <div class="bg-[#26B1EB] h-full rounded-full" style="width: 60%"></div>
+                <div class="bg-[#26B1EB] h-full rounded-full" style="width: {{ $metrics['processing_pct'] }}%"></div>
             </div>
         </div>
 
@@ -90,23 +90,23 @@
             </div>
             <div class="flex items-baseline justify-between">
                 <span class="text-3xl font-extrabold text-[#C8282E]">{{ $metrics['flagged'] }}</span>
-                <span class="text-[11px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Flagged 21+ / Anomali</span>
+                <span class="text-[11px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded-full">Flagged / Anomali</span>
             </div>
             <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-3">
-                <div class="bg-[#C8282E] h-full rounded-full" style="width: 35%"></div>
+                <div class="bg-[#C8282E] h-full rounded-full" style="width: {{ $metrics['flagged_pct'] }}%"></div>
             </div>
         </div>
     </div>
 
-    <!-- Bilah Pencarian & Multi-Parameter Filter (Diadopsi dari Mockup Statistics) -->
+    <!-- Bilah Pencarian & Multi-Parameter Filter -->
     <div class="bg-white p-5 rounded-2xl border border-[#C1CDD4]/60 shadow-xs">
         <form action="{{ route('riwayat.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-            
+
             <!-- Input Pencarian -->
             <div class="sm:col-span-4 relative flex items-center">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5"></i>
                 <input type="text" name="search" value="{{ $search }}"
-                       placeholder="Cari Tiket (LSF-2026-X), Judul, atau SHA-256..."
+                       placeholder="Cari Tiket, No. e-STLS, Judul, atau SHA-256..."
                        class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-[#C1CDD4] rounded-xl text-xs text-[#2C2C33] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#26B1EB]">
             </div>
 
@@ -139,7 +139,7 @@
                 </select>
             </div>
 
-            <!-- Tombol Filter Merah (#C8282E sesuai referensi mockup) -->
+            <!-- Tombol Filter -->
             <div class="sm:col-span-2 flex gap-2">
                 <button type="submit" class="flex-1 py-2 px-3 bg-[#C8282E] hover:bg-[#A61F24] text-white text-xs font-bold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5">
                     <i data-lucide="filter" class="w-3.5 h-3.5"></i>
@@ -162,7 +162,7 @@
                     <tr>
                         <th class="px-5 py-3.5">ID Tiket &amp; Judul</th>
                         <th class="px-5 py-3.5">Spesifikasi Video</th>
-                        <th class="px-5 py-3.5">Elemen Terdeteksi</th>
+                        <th class="px-5 py-3.5">Model AI &amp; Elemen</th>
                         <th class="px-5 py-3.5">Akurasi &amp; Rating</th>
                         <th class="px-5 py-3.5">Status</th>
                         <th class="px-5 py-3.5 text-right">Aksi</th>
@@ -171,14 +171,16 @@
                 <tbody class="divide-y divide-slate-100 text-slate-700 text-xs">
                     @forelse($videos as $video)
                     <tr class="hover:bg-slate-50/70 transition-colors">
-                        <!-- ID Tiket & Judul -->
                         <td class="px-5 py-4">
                             <span class="font-mono font-bold text-[#003F85] block">{{ $video->ticket_id }}</span>
                             <span class="font-bold text-[#2C2C33] text-sm block mt-0.5 truncate max-w-xs">{{ $video->title }}</span>
-                            <span class="text-[10px] text-slate-400 block font-mono">Hash: {{ substr($video->sha256_hash ?? 'e3b0c442...', 0, 16) }}...</span>
+                            @if($video->stls_number)
+                                <span class="text-[10px] font-mono text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded inline-block mt-0.5">e-STLS: {{ $video->stls_number }}</span>
+                            @else
+                                <span class="text-[10px] text-slate-400 block font-mono">Hash: {{ substr($video->sha256_hash ?? '-', 0, 16) }}...</span>
+                            @endif
                         </td>
 
-                        <!-- Spesifikasi Video -->
                         <td class="px-5 py-4 whitespace-nowrap">
                             <div class="space-y-0.5">
                                 <div><b class="text-slate-800">{{ $video->format }}</b> · {{ $video->resolution }}</div>
@@ -187,9 +189,11 @@
                             </div>
                         </td>
 
-                        <!-- Elemen Terdeteksi -->
                         <td class="px-5 py-4 max-w-xs">
-                            <div class="flex flex-wrap gap-1.5">
+                            <span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-[#003F85] font-bold text-[10px] mb-1">
+                                {{ strtoupper($video->ai_model ?? 'qwen-vl') }}
+                            </span>
+                            <div class="flex flex-wrap gap-1">
                                 @if(!empty($video->elements))
                                     @foreach($video->elements as $elm)
                                         <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
@@ -202,7 +206,6 @@
                             </div>
                         </td>
 
-                        <!-- Akurasi & Rating -->
                         <td class="px-5 py-4 whitespace-nowrap">
                             <div class="flex items-center gap-2">
                                 @php
@@ -216,7 +219,6 @@
                             </div>
                         </td>
 
-                        <!-- Status -->
                         <td class="px-5 py-4 whitespace-nowrap">
                             @if($video->status === 'completed')
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-teal-50 text-[#1899A3] border border-teal-200 flex items-center gap-1 w-max">
@@ -233,14 +235,20 @@
                             @endif
                         </td>
 
-                        <!-- Aksi -->
                         <td class="px-5 py-4 text-right whitespace-nowrap">
                             <div class="flex items-center justify-end gap-1.5">
-                                <a href="{{ route('klasifikasi.show', $video->id) }}" 
+                                <a href="{{ route('klasifikasi.show', $video->id) }}"
                                    class="px-2.5 py-1.5 rounded-lg bg-[#003F85] hover:bg-[#00336D] text-white text-xs font-semibold flex items-center gap-1 shadow-xs transition-colors">
                                     <span>Buka Hasil</span>
                                 </a>
-                                <a href="{{ route('riwayat.single-json', $video->id) }}" 
+                                @if($video->submission_status === 'completed')
+                                <a href="{{ route('stls.show', $video->id) }}" target="_blank"
+                                   class="px-2 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 text-[#1899A3] text-xs font-bold border border-teal-200 transition-colors"
+                                   title="Cetak / Lihat e-STLS">
+                                    e-STLS
+                                </a>
+                                @endif
+                                <a href="{{ route('riwayat.single-json', $video->id) }}"
                                    class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#003F85] text-xs font-bold border border-slate-200 transition-colors"
                                    title="Unduh JSON Berkas">
                                     + JSON
@@ -251,7 +259,9 @@
                     @empty
                     <tr>
                         <td colspan="6" class="px-6 py-12 text-center text-slate-400">
-                            Tidak ditemukan riwayat analisis video yang cocok dengan kriteria pencarian.
+                            <i data-lucide="database" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                            <p class="font-semibold text-slate-600">Tidak ditemukan riwayat analisis video yang sesuai.</p>
+                            <p class="text-[11px] mt-1">Unggah film di halaman Klasifikasi Video atau ubah parameter pencarian Anda.</p>
                         </td>
                     </tr>
                     @endforelse
@@ -259,15 +269,9 @@
             </table>
         </div>
 
-        <!-- Paginasi Halaman -->
         @if($videos->hasPages())
-        <div class="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <div>
-                Menampilkan <b>{{ $videos->firstItem() }}</b> - <b>{{ $videos->lastItem() }}</b> dari <b>{{ $videos->total() }}</b> entri
-            </div>
-            <div>
-                {{ $videos->links() }}
-            </div>
+        <div class="p-4 border-t border-slate-100 bg-slate-50/50">
+            {{ $videos->links() }}
         </div>
         @endif
     </div>

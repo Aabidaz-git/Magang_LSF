@@ -144,16 +144,25 @@
                     </div>
                     <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
                 </a>
+
+                <a href="{{ route('ai.comparison') }}" 
+                   class="flex items-center justify-between px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-200 {{ request()->routeIs('ai.*') ? 'bg-[#002754] text-white font-semibold shadow-xs' : 'text-slate-200 hover:bg-[#00336D] hover:text-white' }}">
+                    <div class="flex items-center gap-3">
+                        <i data-lucide="git-compare" class="w-4 h-4 shrink-0 {{ request()->routeIs('ai.*') ? 'text-[#26B1EB]' : 'text-slate-300' }}"></i>
+                        <span class="leading-tight">Perbandingan Model AI Penyensoran</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60 shrink-0"></i>
+                </a>
             </nav>
 
             <!-- Sidebar Footer Status -->
             <div class="p-4 border-t border-white/10 bg-[#002754]/40">
                 <div class="flex items-center gap-2 mb-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs text-slate-300 font-medium">Inference Node: 2 Aktif</span>
+                    <span class="text-xs text-slate-300 font-medium">4 Model AI Vision Aktif</span>
                 </div>
                 <p class="text-[11px] text-slate-400">
-                    Model: Qwen-VL Multimodal Vision · UU 33/2009
+                    Qwen-VL · Gemini 2.5 Pro · InternVL-2.5 · Ensemble
                 </p>
             </div>
         </aside>
@@ -168,6 +177,17 @@
                     <span class="text-sm font-semibold">{{ session('success') }}</span>
                 </div>
                 <button onclick="this.parentElement.remove()" class="text-teal-700 hover:text-teal-900">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            @endif
+            @if(session('info'))
+            <div class="mb-6 p-4 rounded-xl bg-blue-50 border border-blue-200 text-[#003F85] flex items-center justify-between shadow-xs">
+                <div class="flex items-center gap-3">
+                    <i data-lucide="info" class="w-5 h-5 text-[#003F85]"></i>
+                    <span class="text-sm font-semibold">{{ session('info') }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-blue-700 hover:text-blue-900">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>

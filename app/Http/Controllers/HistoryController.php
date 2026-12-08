@@ -20,15 +20,18 @@ class HistoryController extends Controller
         if ($search) {
             $query->where(function ($q) use ($search) {
                 $q->where('ticket_id', 'like', "%{$search}%")
-                  ->orWhere('title', 'like', "%{$search}%")
-                  ->orWhere('filename', 'like', "%{$search}%")
-                  ->orWhere('sha256_hash', 'like', "%{$search}%");
+                    ->orWhere('title', 'like', "%{$search}%")
+                    ->orWhere('filename', 'like', "%{$search}%")
+                    ->orWhere('sha256_hash', 'like', "%{$search}%")
+                    ->orWhere('stls_number', 'like', "%{$search}%");
             });
         }
 
         if ($rating) {
-            $query->where('recommended_rating', $rating)
-                  ->orWhere('final_rating', $rating);
+            $query->where(function ($q) use ($rating) {
+                $q->where('recommended_rating', $rating)
+                    ->orWhere('final_rating', $rating);
+            });
         }
 
         if ($status) {
@@ -43,39 +46,53 @@ class HistoryController extends Controller
 
         $videos = $query->paginate(10)->withQueryString();
 
-        // 4 Kartu Metrik Operasional Riwayat
+        // Hitung metrik operasional secara real-time dari database
+        $totalVideos = Video::count();
+        $completedCount = Video::where('status', 'completed')->count();
+        $processingCount = Video::whereIn('status', ['processing', 'validating'])->count();
+        $flaggedCount = Video::where('status', 'flagged')->count();
+        $avgConfidence = $totalVideos > 0 ? round((float) Video::avg('confidence_rate'), 1) : 0.0;
+
         $metrics = [
-            'total_videos' => 142,
-            'completed' => 134,
-            'processing' => 3,
-            'flagged' => 5,
-            'valid_rate' => 94.4,
-            'gpu_nodes' => 2,
+            'total_videos' => $totalVideos,
+            'completed' => $completedCount,
+            'processing' => $processingCount,
+            'flagged' => $flaggedCount,
+            'valid_rate' => $avgConfidence,
+            'completed_pct' => $totalVideos > 0 ? round(($completedCount / $totalVideos) * 100, 1) : 0,
+            'processing_pct' => $totalVideos > 0 ? round(($processingCount / $totalVideos) * 100, 1) : 0,
+            'flagged_pct' => $totalVideos > 0 ? round(($flaggedCount / $totalVideos) * 100, 1) : 0,
+            'ai_models_active' => 4,
         ];
 
         return view('dashboard.riwayat', compact('videos', 'metrics', 'search', 'rating', 'status', 'sort'));
     }
 
-    public function downloadSingleJson($id)
+    public function downloadSingleJson(int $id)
     {
         $video = Video::with('sceneReports')->findOrFail($id);
 
         $data = [
             'lsf_metadata' => [
                 'ticket_id' => $video->ticket_id,
+                'stls_number' => $video->stls_number,
+                'registration_number' => $video->registration_number,
                 'timestamp_export' => now()->toIso8601String(),
-                'system_version' => 'LSF-Vision-CMS-v1.0',
+                'system_version' => 'LSF-Vision-CMS-v2.0',
                 'regulasi' => 'UU No. 33 Tahun 2009 tentang Perfilman',
             ],
             'file_info' => [
                 'title' => $video->title,
                 'filename' => $video->filename,
+                'format' => $video->format,
                 'sha256' => $video->sha256_hash,
                 'size_bytes' => $video->file_size_bytes,
                 'duration' => $video->duration,
+                'duration_seconds' => $video->duration_seconds,
                 'resolution' => $video->resolution,
             ],
             'classification_result' => [
+                'ai_model' => $video->ai_model,
                 'recommended_rating' => $video->recommended_rating,
                 'final_verified_rating' => $video->final_rating,
                 'confidence_score' => $video->confidence_rate / 100,
@@ -86,10 +103,16 @@ class HistoryController extends Controller
             ],
             'scene_breakdown' => $video->sceneReports->map(function ($s) {
                 return [
-                    'timecode' => $s->timecode,
+                    'timecode_start' => $s->timecode,
+                    'timecode_end' => $s->end_timecode,
+                    'start_seconds' => $s->start_seconds,
+                    'end_seconds' => $s->end_seconds,
                     'scene_summary' => $s->scene_summary,
                     'tag' => $s->tag,
+                    'censor_category' => $s->censor_category,
                     'risk_level' => $s->risk_level,
+                    'ai_model' => $s->ai_model,
+                    'confidence' => $s->confidence,
                     'evidence_frames' => $s->evidence_frames,
                     'reviewer_notes' => $s->reviewer_notes,
                 ];
@@ -103,7 +126,7 @@ class HistoryController extends Controller
 
     public function downloadMasterJson()
     {
-        $videos = Video::with('sceneReports')->get();
+        $videos = Video::with('sceneReports')->orderBy('created_at', 'desc')->get();
 
         $masterData = [
             'archive_header' => [
@@ -115,11 +138,15 @@ class HistoryController extends Controller
             'records' => $videos->map(function ($video) {
                 return [
                     'ticket_id' => $video->ticket_id,
+                    'stls_number' => $video->stls_number,
                     'title' => $video->title,
                     'filename' => $video->filename,
+                    'format' => $video->format,
+                    'duration' => $video->duration,
                     'sha256' => $video->sha256_hash,
                     'medium' => $video->medium,
                     'genre' => $video->genre,
+                    'ai_model' => $video->ai_model,
                     'rating' => $video->final_rating ?? $video->recommended_rating,
                     'status' => $video->status,
                     'confidence_rate' => $video->confidence_rate,
@@ -134,9 +161,9 @@ class HistoryController extends Controller
         ]);
     }
 
-    public function downloadBatchCsv()
+    public function downloadBatchCsv(): StreamedResponse
     {
-        $videos = Video::all();
+        $videos = Video::orderBy('created_at', 'desc')->get();
 
         $headers = [
             'Content-type' => 'text/csv',
@@ -146,7 +173,7 @@ class HistoryController extends Controller
             'Expires' => '0',
         ];
 
-        $columns = ['ID Tiket', 'Judul Film', 'Nama Berkas', 'Format', 'Resolusi', 'Durasi', 'Rating Rekomendasi', 'Rating Final', 'Akurasi AI (%)', 'Status', 'Verifikator', 'Tanggal Unggah'];
+        $columns = ['ID Tiket', 'Nomor e-STLS', 'Judul Film', 'Nama Berkas', 'Format', 'Resolusi', 'Durasi', 'Model AI', 'Rating Rekomendasi', 'Rating Final', 'Akurasi AI (%)', 'Status', 'Verifikator', 'Tanggal Unggah'];
 
         $callback = function () use ($videos, $columns) {
             $file = fopen('php://output', 'w');
@@ -155,11 +182,13 @@ class HistoryController extends Controller
             foreach ($videos as $video) {
                 fputcsv($file, [
                     $video->ticket_id,
+                    $video->stls_number ?? '-',
                     $video->title,
                     $video->filename,
                     $video->format,
                     $video->resolution,
                     $video->duration,
+                    $video->ai_model ?? 'qwen-vl',
                     $video->recommended_rating,
                     $video->final_rating ?? '-',
                     $video->confidence_rate . '%',
